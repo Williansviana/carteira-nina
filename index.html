@@ -206,6 +206,8 @@
           <div class="form-group">
             <label>Próxima dose em</label>
             <select id="vacinaIntervalo">
+              <option value="5">5 dias</option>
+              <option value="15">15 dias</option>
               <option value="30">30 dias</option>
               <option value="90">90 dias</option>
               <option value="180">6 meses</option>
@@ -236,7 +238,7 @@
             <label>Tipo</label>
             <select id="tipoParasita">
               <option value="vermifugo">Vermífugo 💊</option>
-              <option value="carrapaticida">Carrapaticida 🛡️</option>
+              <option value="carrapaticida">Contra Carrapato🛡️</option>
             </select>
           </div>
           <div class="form-group">
@@ -250,6 +252,8 @@
           <div class="form-group">
             <label>Próxima dose em</label>
             <select id="produtoIntervalo">
+              <option value="5">5 dias</option>
+              <option value="15">15 dias</option>
               <option value="30">30 dias</option>
               <option value="90">90 dias</option>
               <option value="180">6 meses</option>
@@ -259,13 +263,13 @@
           </div>
           <button class="btn btn-success" id="btnAdicionarParasita">+ Adicionar</button>
 
-          <h4 style="margin: 16px 0 10px; color: #ff7eb9;">💊 Vermífugos</h4>
+          <h4 style="margin: 16px 0 10px; color: #4225e9;">💊 Vermífugos</h4>
           <table>
             <thead><tr><th>Produto</th><th>Dose</th><th>Próxima</th><th></th></tr></thead>
             <tbody id="listaVermifugos"></tbody>
           </table>
 
-          <h4 style="margin: 16px 0 10px; color: #7ec8e3;">🛡️ Carrapaticidas</h4>
+          <h4 style="margin: 16px 0 10px; color: #4225e9;">🛡️ Contra Carrapatos</h4>
           <table>
             <thead><tr><th>Produto</th><th>Dose</th><th>Próxima</th><th></th></tr></thead>
             <tbody id="listaCarrapaticidas"></tbody>
