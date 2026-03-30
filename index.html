@@ -2,191 +2,153 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Carteirinha da Nina</title>
-  <!-- Firebase -->
+  
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ff7eb9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/616/616408.png">
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
   <style>
-    * { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
-    body {
-      background: #f9f9ff;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 15px;
-    }
-    .container {
-      max-width: 420px;
-      width: 100%;
-      background: white;
-      border-radius: 16px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      overflow: hidden;
-    }
-    .header {
-      background: #ff7eb9;
-      color: white;
-      padding: 18px;
-      text-align: center;
-      font-weight: bold;
-    }
+    :root { --primary: #ff7eb9; --secondary: #7ec8e3; --bg: #f0f2f5; --danger: #f44336; }
+    * { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg); min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 15px; }
+    
+    .container { max-width: 420px; width: 100%; background: white; border-radius: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.08); overflow: hidden; margin-top: 10px; }
+    .header { background: var(--primary); color: white; padding: 25px 20px; text-align: center; font-weight: bold; font-size: 1.3rem; letter-spacing: 0.5px; }
     .content { padding: 20px; }
-    .btn {
-      width: 100%;
-      padding: 10px;
-      border: none;
-      border-radius: 8px;
-      margin: 8px 0;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .btn-login { background: #ff7eb9; color: white; }
-    .btn-success { background: #7ec8e3; color: white; }
-    .form-group { margin: 12px 0; }
-    .form-group input, .form-group select {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-    }
-    .tabs {
-      display: flex;
-      margin-bottom: 16px;
-      background: #f5f5f5;
-      border-radius: 8px;
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 10px;
-      background: none;
-      border: none;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: #ff7eb9;
-      color: white;
-    }
-    .tab-content { display: none; }
+    
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; margin: 8px 0; font-weight: bold; cursor: pointer; transition: all 0.2s; font-size: 1rem; }
+    .btn:active { transform: scale(0.97); opacity: 0.8; }
+    .btn-login { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(255, 126, 185, 0.3); }
+    .btn-success { background: var(--secondary); color: white; }
+    .btn-outline { background: transparent; color: var(--danger); border: 1px solid #ffe0e0; font-size: 0.8rem; margin-top: 20px; }
+    
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-size: 0.75rem; color: #888; margin: 0 0 5px 5px; font-weight: 600; text-transform: uppercase; }
+    .form-group input, .form-group select { width: 100%; padding: 14px; border: 1px solid #f0f0f0; border-radius: 12px; background: #fdfdfd; font-size: 1rem; color: #333; }
+    .form-group input:focus { border-color: var(--primary); outline: none; background: white; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 25px; background: #f5f5f5; border-radius: 14px; padding: 5px; }
+    .tab-btn { flex: 1; padding: 10px; background: none; border: none; font-weight: 700; cursor: pointer; border-radius: 10px; color: #999; font-size: 0.85rem; transition: 0.3s; }
+    .tab-btn.active { background: white; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    
+    .tab-content { display: none; animation: fadeIn 0.4s ease; }
     .tab-content.active { display: block; }
-    table { width: 100%; margin: 10px 0; }
-    th, td { padding: 8px; text-align: left; border-bottom: 1px solid #eee; }
-    #msgErro { color: red; text-align: center; margin-top: 10px; }
+
+    table { width: 100%; margin-top: 10px; border-collapse: separate; border-spacing: 0 8px; }
+    th { font-size: 0.7rem; color: #bbb; text-transform: uppercase; text-align: left; padding: 0 10px; }
+    td { padding: 12px 10px; background: #fcfcfc; border-top: 1px solid #f8f8f8; border-bottom: 1px solid #f8f8f8; font-size: 0.85rem; }
+    td:first-child { border-left: 1px solid #f8f8f8; border-radius: 10px 0 0 10px; font-weight: 600; }
+    td:last-child { border-right: 1px solid #f8f8f8; border-radius: 0 10px 10px 0; text-align: right; }
+
+    .btn-del { background: #fee; color: var(--danger); border: none; padding: 6px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    #msgErro { color: var(--danger); text-align: center; margin-top: 10px; font-size: 0.85rem; font-weight: 500; }
+    
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <!-- LOGIN -->
     <div id="loginScreen">
       <div class="header">🐶 Carteirinha da Nina</div>
       <div class="content">
         <div class="form-group">
-          <input type="email" id="email" placeholder="Seu e-mail">
+          <input type="email" id="email" placeholder="E-mail de acesso">
         </div>
         <div class="form-group">
           <input type="password" id="password" placeholder="Sua senha">
         </div>
-        <button class="btn btn-login" id="btnLogin">Entrar</button>
+        <button class="btn btn-login" id="btnLogin">Acessar Carteirinha</button>
         <div id="msgErro"></div>
       </div>
     </div>
 
-    <!-- CARTEIRINHA -->
     <div id="carteirinhaScreen" style="display:none;">
-      <div class="header">Carteirinha da Nina 🐾</div>
+      <div class="header">Nina 🐾</div>
       <div class="content">
         <div class="tabs">
-          <button class="tab-btn active" data-tab="dados">Dados</button>
-          <button class="tab-btn" data-tab="vacinas">Vacinas</button>
-          <button class="tab-btn" data-tab="parasitas">Parasitas</button>
+          <button class="tab-btn active" data-tab="tab-dados">Dados</button>
+          <button class="tab-btn" data-tab="tab-vacinas">Vacinas</button>
+          <button class="tab-btn" data-tab="tab-parasitas">Saúde</button>
         </div>
 
-        <!-- DADOS -->
-        <div class="tab-content active" id="dados">
-          <div style="text-align:center; font-size:1.4rem; color:#ff7eb9; margin-bottom:16px;">Nina</div>
+        <div class="tab-content active" id="tab-dados">
           <div class="form-group">
-            <input type="text" id="tutor" placeholder="Tutor(a)">
+            <label>Tutor(a)</label>
+            <input type="text" id="tutor" placeholder="Seu nome">
           </div>
           <div class="form-group">
-            <input type="text" id="raca" placeholder="Raça">
+            <label>Raça do Pet</label>
+            <input type="text" id="raca" placeholder="Ex: Shih-tzu">
           </div>
           <div class="form-group">
-            <input type="text" id="telefone" placeholder="Telefone">
+            <label>Telefone de Contato</label>
+            <input type="text" id="telefone" placeholder="(00) 00000-0000">
           </div>
           <div class="form-group">
+            <label>Data de Nascimento</label>
             <input type="date" id="nascimento">
           </div>
-          <button class="btn btn-login" id="btnSalvarDados">Salvar Dados</button>
-          <button class="btn" style="background:#f44336;color:white;" id="btnLogout">Sair</button>
+          <button class="btn btn-login" id="btnSalvarDados">Atualizar Perfil</button>
+          <button class="btn btn-outline" id="btnLogout">Sair da Conta</button>
         </div>
 
-        <!-- VACINAS -->
-        <div class="tab-content" id="vacinas">
+        <div class="tab-content" id="tab-vacinas">
+          <div class="form-group"><input type="text" id="vaxNome" placeholder="Nome (V10, Gripe, Raiva...)"></div>
+          <div class="form-group"><input type="date" id="vaxData"></div>
           <div class="form-group">
-            <input type="text" id="vacinaNome" placeholder="Nome da vacina">
-          </div>
-          <div class="form-group">
-            <input type="date" id="vacinaData">
-          </div>
-          <div class="form-group">
-            <select id="vacinaIntervalo">
+            <select id="vaxIntervalo">
+              <option value="365" selected>Próxima em 1 ano</option>
               <option value="30">Próxima em 30 dias</option>
-              <option value="90">Próxima em 90 dias</option>
-              <option value="180">Próxima em 6 meses</option>
-              <option value="365">Próxima em 1 ano</option>
-              <option value="0">Não se aplica</option>
+              <option value="0">Dose Única / Outro</option>
             </select>
           </div>
-          <button class="btn btn-success" id="btnAdicionarVacina">+ Adicionar</button>
-          <table id="tabelaVacinas">
-            <thead><tr><th>Vacina</th><th>Dose</th><th>Próxima</th></tr></thead>
+          <button class="btn btn-success" id="btnAddVax">+ Registrar Vacina</button>
+          
+          <table>
+            <thead><tr><th>Vacina</th><th>Data</th><th>Próxima</th><th></th></tr></thead>
             <tbody id="listaVacinas"></tbody>
           </table>
         </div>
 
-        <!-- PARASITAS -->
-        <div class="tab-content" id="parasitas">
+        <div class="tab-content" id="tab-parasitas">
           <div class="form-group">
-            <select id="tipoParasita">
+            <select id="pTipo">
               <option value="vermifugo">Vermífugo</option>
-              <option value="carrapaticida">Carrapaticida</option>
+              <option value="carrapaticida">Antipulgas / Carrapaticida</option>
             </select>
           </div>
+          <div class="form-group"><input type="text" id="pNome" placeholder="Marca do Produto"></div>
+          <div class="form-group"><input type="date" id="pData"></div>
           <div class="form-group">
-            <input type="text" id="produtoNome" placeholder="Nome do produto">
-          </div>
-          <div class="form-group">
-            <input type="date" id="produtoData">
-          </div>
-          <div class="form-group">
-            <select id="produtoIntervalo">
-              <option value="5">Próxima em 5 dias</option>
-              <option value="15">Próxima em 15 dias</option>
-              <option value="30">Próxima em 30 dias</option>
-              <option value="90">Próxima em 90 dias</option>
-              <option value="180">Próxima em 6 meses</option>
-              <option value="365">Próxima em 1 ano</option>
-              <option value="0">Não se aplica</option>
+            <select id="pIntervalo">
+              <option value="30">Mensal (30 dias)</option>
+              <option value="90">Trimestral (90 dias)</option>
+              <option value="180">Semestral (6 meses)</option>
+              <option value="0">Eventual</option>
             </select>
           </div>
-          <button class="btn btn-success" id="btnAdicionarParasita">+ Adicionar</button>
+          <button class="btn btn-success" id="btnAddPara">+ Registrar Aplicação</button>
           
-          <h4 style="margin:12px 0 6px;">Vermífugos</h4>
-          <table><tbody id="listaVermifugos"></tbody></table>
-          
-          <h4 style="margin:12px 0 6px;">Carrapaticidas</h4>
-          <table><tbody id="listaCarrapaticidas"></tbody></table>
+          <h4 style="margin:20px 0 10px; color: var(--primary); font-size: 0.9rem;">Histórico Recente</h4>
+          <table id="tabelaParasitas">
+            <tbody id="listaParasitas"></tbody>
+          </table>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    // Configuração do Firebase (NÃO ALTERE)
+    // Configurações do Firebase
     const firebaseConfig = {
       apiKey: "AIzaSyDG2gn4J1groE_pzE305cGmB74CABWf_8o",
       authDomain: "nina-14083.firebaseapp.com",
@@ -200,152 +162,136 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
 
-    // Elementos
-    const loginScreen = document.getElementById('loginScreen');
-    const carteirinhaScreen = document.getElementById('carteirinhaScreen');
-    const msgErro = document.getElementById('msgErro');
-
-    // Funções utilitárias
-    const formatDate = (s) => s ? new Date(s).toLocaleDateString('pt-BR') : '–';
-    const calcularProxima = (data, intervalo) => {
-      if (!data || intervalo == "0") return null;
-      const d = new Date(data);
-      d.setDate(d.getDate() + parseInt(intervalo));
+    // Utilitários de Data
+    const fmt = (s) => s ? new Date(s + 'T12:00:00').toLocaleDateString('pt-BR') : '–';
+    const calcNext = (data, dias) => {
+      if (!data || dias == "0") return null;
+      let d = new Date(data + 'T12:00:00');
+      d.setDate(d.getDate() + parseInt(dias));
       return d.toISOString().split('T')[0];
     };
 
-    // Troca de abas
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(btn.dataset.tab).classList.add('active');
-      });
-    });
-
-    // Login
-    document.getElementById('btnLogin').addEventListener('click', async () => {
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
-      if (!email || !password) return msgErro.textContent = "Preencha todos os campos.";
-      
-      try {
-        msgErro.textContent = "";
-        await auth.signInWithEmailAndPassword(email, password);
-      } catch (e) {
-        msgErro.textContent = "E-mail ou senha incorretos.";
+    // Alternar Abas
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('.tab-btn, .tab-content').forEach(el => el.classList.remove('active'));
+        b.classList.add('active');
+        document.getElementById(b.dataset.tab).classList.add('active');
       }
     });
 
-    // Logout
-    document.getElementById('btnLogout').addEventListener('click', () => auth.signOut());
+    // Auth & Login
+    document.getElementById('btnLogin').onclick = async () => {
+      const e = document.getElementById('email').value;
+      const p = document.getElementById('password').value;
+      try { await auth.signInWithEmailAndPassword(e, p); } 
+      catch (err) { document.getElementById('msgErro').innerText = "Erro ao acessar."; }
+    };
+    document.getElementById('btnLogout').onclick = () => auth.signOut();
 
-    // Carregar dados ao logar
-    auth.onAuthStateChanged(async (user) => {
+    auth.onAuthStateChanged(user => {
       if (user) {
-        loginScreen.style.display = 'none';
-        carteirinhaScreen.style.display = 'block';
-        
-        const doc = await db.collection('pets').doc(user.uid).get();
-        if (doc.exists) {
-          const d = doc.data();
-          document.getElementById('tutor').value = d.tutor || '';
-          document.getElementById('raca').value = d.raca || '';
-          document.getElementById('telefone').value = d.telefone || '';
-          document.getElementById('nascimento').value = d.nascimento || '';
-          
-          renderLista('listaVacinas', d.vacinas || [], 'vacinas');
-          renderLista('listaVermifugos', (d.parasitas || []).filter(p => p.tipo === 'vermifugo'), 'parasitas');
-          renderLista('listaCarrapaticidas', (d.parasitas || []).filter(p => p.tipo === 'carrapaticida'), 'parasitas');
-        }
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('carteirinhaScreen').style.display = 'block';
+        carregarDados(user.uid);
       } else {
-        loginScreen.style.display = 'block';
-        carteirinhaScreen.style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'block';
+        document.getElementById('carteirinhaScreen').style.display = 'none';
       }
     });
 
-    // Renderizar listas
-    function renderLista(containerId, items, tipo) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = '';
-      items.forEach((item, i) => {
-        const row = document.createElement('tr');
-        row.innerHTML = `
-          <td>${item.nome}</td>
-          <td>${formatDate(item.data)}</td>
-          <td>${item.proxima ? formatDate(item.proxima) : '–'}</td>
-        `;
-        container.appendChild(row);
+    // CRUD Firestore
+    async function carregarDados(uid) {
+      const doc = await db.collection('pets').doc(uid).get();
+      if (doc.exists) {
+        const d = doc.data();
+        document.getElementById('tutor').value = d.tutor || '';
+        document.getElementById('raca').value = d.raca || '';
+        document.getElementById('telefone').value = d.telefone || '';
+        document.getElementById('nascimento').value = d.nascimento || '';
+        
+        exibirVax(d.vacinas || []);
+        exibirPara(d.parasitas || []);
+      }
+    }
+
+    function exibirVax(itens) {
+      const lista = document.getElementById('listaVacinas');
+      lista.innerHTML = '';
+      itens.sort((a,b) => new Date(b.data) - new Date(a.data)).forEach((v, i) => {
+        lista.innerHTML += `<tr>
+          <td>${v.nome}</td>
+          <td>${fmt(v.data)}</td>
+          <td>${v.proxima ? fmt(v.proxima) : '–'}</td>
+          <td><button class="btn-del" onclick="remover('vacinas', ${i})">×</button></td>
+        </tr>`;
       });
     }
 
-    // Salvar dados básicos
-    document.getElementById('btnSalvarDados').addEventListener('click', async () => {
-      const user = auth.currentUser;
-      if (!user) return;
-      
-      await db.collection('pets').doc(user.uid).set({
-        tutor: document.getElementById('tutor').value.trim(),
-        raca: document.getElementById('raca').value.trim(),
-        telefone: document.getElementById('telefone').value.trim(),
-        nascimento: document.getElementById('nascimento').value,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    function exibirPara(itens) {
+      const lista = document.getElementById('listaParasitas');
+      lista.innerHTML = '';
+      itens.sort((a,b) => new Date(b.data) - new Date(a.data)).forEach((p, i) => {
+        lista.innerHTML += `<tr>
+          <td>${p.nome}<br><small style="color:#999">${p.tipo}</small></td>
+          <td>${fmt(p.data)}</td>
+          <td>${p.proxima ? fmt(p.proxima) : '–'}</td>
+          <td><button class="btn-del" onclick="remover('parasitas', ${i})">×</button></td>
+        </tr>`;
+      });
+    }
+
+    async function remover(campo, idx) {
+      if(!confirm("Apagar registro?")) return;
+      const ref = db.collection('pets').doc(auth.currentUser.uid);
+      const snap = await ref.get();
+      let arr = snap.data()[campo];
+      arr.splice(idx, 1);
+      await ref.update({ [campo]: arr });
+      carregarDados(auth.currentUser.uid);
+    }
+
+    document.getElementById('btnSalvarDados').onclick = async () => {
+      await db.collection('pets').doc(auth.currentUser.uid).set({
+        tutor: document.getElementById('tutor').value,
+        raca: document.getElementById('raca').value,
+        telefone: document.getElementById('telefone').value,
+        nascimento: document.getElementById('nascimento').value
       }, { merge: true });
-      
-      alert('✅ Dados salvos!');
-    });
+      alert("Perfil atualizado!");
+    };
 
-    // Adicionar vacina
-    document.getElementById('btnAdicionarVacina').addEventListener('click', async () => {
-      const user = auth.currentUser;
-      if (!user) return;
-      
-      const nome = document.getElementById('vacinaNome').value.trim();
-      const data = document.getElementById('vacinaData').value;
-      if (!nome || !data) return alert('Preencha todos os campos.');
-      
-      const intervalo = document.getElementById('vacinaIntervalo').value;
-      const proxima = calcularProxima(data, intervalo);
-      
-      const docRef = db.collection('pets').doc(user.uid);
-      const snap = await docRef.get();
-      const vacinas = [...(snap.data()?.vacinas || []), { nome, data, intervalo, proxima }];
-      
-      await docRef.update({ vacinas });
-      document.getElementById('vacinaNome').value = '';
-      document.getElementById('vacinaData').value = '';
-      const d = (await docRef.get()).data();
-      renderLista('listaVacinas', d.vacinas || [], 'vacinas');
-      alert('✅ Vacina adicionada!');
-    });
+    document.getElementById('btnAddVax').onclick = async () => {
+      const n = document.getElementById('vaxNome').value;
+      const d = document.getElementById('vaxData').value;
+      if(!n || !d) return;
+      const p = calcNext(d, document.getElementById('vaxIntervalo').value);
+      const ref = db.collection('pets').doc(auth.currentUser.uid);
+      const snap = await ref.get();
+      const vacinas = [...(snap.data()?.vacinas || []), { nome: n, data: d, proxima: p }];
+      await ref.update({ vacinas });
+      document.getElementById('vaxNome').value = '';
+      carregarDados(auth.currentUser.uid);
+    };
 
-    // Adicionar parasita
-    document.getElementById('btnAdicionarParasita').addEventListener('click', async () => {
-      const user = auth.currentUser;
-      if (!user) return;
-      
-      const tipo = document.getElementById('tipoParasita').value;
-      const nome = document.getElementById('produtoNome').value.trim();
-      const data = document.getElementById('produtoData').value;
-      if (!nome || !data) return alert('Preencha todos os campos.');
-      
-      const intervalo = document.getElementById('produtoIntervalo').value;
-      const proxima = calcularProxima(data, intervalo);
-      
-      const docRef = db.collection('pets').doc(user.uid);
-      const snap = await docRef.get();
-      const parasitas = [...(snap.data()?.parasitas || []), { tipo, nome, data, intervalo, proxima }];
-      
-      await docRef.update({ parasitas });
-      document.getElementById('produtoNome').value = '';
-      document.getElementById('produtoData').value = '';
-      const d = (await docRef.get()).data();
-      renderLista('listaVermifugos', (d.parasitas || []).filter(p => p.tipo === 'vermifugo'), 'parasitas');
-      renderLista('listaCarrapaticidas', (d.parasitas || []).filter(p => p.tipo === 'carrapaticida'), 'parasitas');
-      alert('✅ Registro adicionado!');
-    });
+    document.getElementById('btnAddPara').onclick = async () => {
+      const t = document.getElementById('pTipo').value;
+      const n = document.getElementById('pNome').value;
+      const d = document.getElementById('pData').value;
+      if(!n || !d) return;
+      const p = calcNext(d, document.getElementById('pIntervalo').value);
+      const ref = db.collection('pets').doc(auth.currentUser.uid);
+      const snap = await ref.get();
+      const parasitas = [...(snap.data()?.parasitas || []), { tipo: t, nome: n, data: d, proxima: p }];
+      await ref.update({ parasitas });
+      document.getElementById('pNome').value = '';
+      carregarDados(auth.currentUser.uid);
+    };
+
+    // Registro do Service Worker para PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
   </script>
-
 </body>
 </html>
